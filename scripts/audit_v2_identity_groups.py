@@ -72,6 +72,30 @@ def audit(rows: list[dict]) -> dict:
         root = dsu.find(identities[0])
         clusters[root].append((path, dataset, label))
     sizes = sorted((len(v) for v in clusters.values()), reverse=True)
+    # Explain connected-component concentration without exporting file names.
+    components = []
+    for items in clusters.values():
+        by_dataset = Counter(dataset for _, dataset, _ in items)
+        by_label = Counter(label for _, _, label in items)
+        components.append({
+            "videos": len(items),
+            "dataset_counts": dict(sorted(by_dataset.items())),
+            "label_counts": dict(sorted(by_label.items())),
+        })
+    components.sort(key=lambda entry: (
+        -entry["videos"],
+        tuple(sorted(entry["dataset_counts"].items())),
+        tuple(sorted(entry["label_counts"].items())),
+    ))
+    top = components[:10]
+    by_dataset_component_sizes = {}
+    for dataset in sorted(count_by_ds):
+        ds_sizes = sorted(
+            (sum(item_dataset == dataset for _, item_dataset, _ in items)
+             for items in clusters.values()),
+            reverse=True,
+        )
+        by_dataset_component_sizes[dataset] = [n for n in ds_sizes if n][:10]
     result = {
         "protocol": "stage8_filename_identity_risk_audit_v1",
         "total_primary_files": len(rows),
@@ -81,6 +105,9 @@ def audit(rows: list[dict]) -> dict:
         "candidate_connected_components": len(clusters),
         "largest_component_videos": sizes[0] if sizes else 0,
         "top_component_sizes": sizes[:10],
+        "top_component_breakdown": top,
+        "top_component_sizes_by_dataset": by_dataset_component_sizes,
+        "top_three_component_fraction": sum(sizes[:3]) / len(rows),
         "unresolved_examples": unresolved[:20],
         "splits_created": False,
         "identity_disjointness_proven": False,

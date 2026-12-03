@@ -1,5 +1,8 @@
 """Tests for historical held-out source identity safeguards."""
 import unittest
+import subprocess
+import sys
+from pathlib import Path
 
 from scripts.audit_v2_locked_test_protection import audit_locked_protection
 
@@ -40,6 +43,18 @@ class TestLockedProtection(unittest.TestCase):
             audit_locked_protection(
                 self.inventory, [{"dataset": "FFPP", "video_name": "999", "label": "0"}]
             )
+
+    def test_direct_cli_entrypoint(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "audit_v2_locked_test_protection.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--help"],
+            cwd=script.parent,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        self.assertIn("--locked-index", result.stdout)
 
     def test_non_ffpp_locked_source_rejected(self):
         with self.assertRaisesRegex(ValueError, "non-FFPP"):

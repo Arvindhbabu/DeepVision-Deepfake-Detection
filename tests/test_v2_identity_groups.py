@@ -36,6 +36,9 @@ class TestV2IdentityAudit(unittest.TestCase):
         report = audit(rows)
         self.assertEqual(report["candidate_connected_components"], 2)
         self.assertEqual(report["largest_component_videos"], 3)
+        self.assertEqual(report["top_component_breakdown"][0]["label_counts"], {"Fake": 1, "Real": 2})
+        self.assertEqual(report["top_component_breakdown"][0]["dataset_counts"], {"FFPP": 3})
+        self.assertAlmostEqual(report["top_three_component_fraction"], 1.0)
         self.assertFalse(report["splits_created"])
 
     def test_unknown_names_flagged(self):

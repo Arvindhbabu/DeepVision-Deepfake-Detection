@@ -7,8 +7,14 @@ Does not split, train, delete, or open any feature arrays.
 import argparse
 import csv
 import json
-from collections import Counter, defaultdict
+import sys
+from collections import defaultdict
 from pathlib import Path
+
+# Direct script execution adds scripts/ to sys.path, not the repository root.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.audit_v2_identity_groups import DSU, ids_from_path
 
